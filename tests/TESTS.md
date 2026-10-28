@@ -105,6 +105,14 @@ Almanac / Hourly / Observability tabs (see `CHANGES.md` v0.8.1–v0.8.2). A few
 places **intentionally differ** from `skycalc.c`; these are design choices, not
 bugs, and should be preserved:
 
+- **Default input epoch is J2000.0**, where `skycalc.c` defaults to **1950**
+  (`objepoch=1950.`, and its help text: "default = 1950"). Modern catalogues
+  are almost all J2000, so the web app starts there. The *same typed RA/Dec* is
+  therefore a different sky position in the two programs unless the epoch is
+  set to match — e.g. at RA 12h44m, Dec +35° the precessed positions differ by
+  ~2.4 min in RA and ~16′ in Dec, enough to move secz at low altitude from
+  5.914 (B1950) to 6.158 (J2000). With the epoch set to 1950 the JS reproduces
+  the C hourly table exactly.
 - **Hourly Sun/Moon altitude columns use `accusun` / `accumoon` (high precision)
   where C uses `lpsun` / `lpmoon` (low precision, marked "close enuf" in the C
   source).** The JS is therefore *more* accurate here; the Sun/Moon alt columns
@@ -126,5 +134,5 @@ bugs, and should be preserved:
   digit rather than being "corrected" away from the reference.
 
 Also *absent* from the JS (feature omissions, not accuracy trade-offs): the
-lunar sky-brightness readout, and the solar/lunar-eclipse, `planet_alert`, and
+solar/lunar-eclipse, `planet_alert`, and
 lunar-limb-proximity warnings that C prints in its circumstances output.

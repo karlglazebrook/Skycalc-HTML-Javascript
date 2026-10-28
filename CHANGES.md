@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.10.1 — 2026-10-28
+
+### Documentation
+
+- Documented that the **default input epoch is J2000.0**, whereas `skycalc.c`
+  defaults to **1950**. The same typed RA/Dec is therefore a different position
+  in the two programs unless the epoch is matched (this showed up as differing
+  low-altitude airmasses in the Hourly table). Added to the deliberate-deviations
+  list in `tests/TESTS.md`, a note in the README, and a tooltip on the Epoch field.
+- Removed the lunar sky-brightness readout from the TESTS.md "absent features"
+  list — it has been present since v0.8.3.
+
+No change to any computed number.
+
+---
+
 ## v0.10.0 — 2026-07-10
 
 ### Site location

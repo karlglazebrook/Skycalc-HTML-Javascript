@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SkyCalc HTML v0.10.0 — Astronomical Calculator</title>
+<title>SkyCalc HTML v0.10.1 — Astronomical Calculator</title>
 <style>
 :root {
   --bg:      #0d1117;
@@ -527,7 +527,7 @@ select:focus, input:focus {
 ══════════════════════════════════════════════ -->
 <div id="header">
   <div class="header-row1">
-    <div class="logo">SkyCalc HTML <span style="font-size:0.55em;opacity:0.6;font-weight:400;letter-spacing:0">v0.10.0</span></div>
+    <div class="logo">SkyCalc HTML <span style="font-size:0.55em;opacity:0.6;font-weight:400;letter-spacing:0">v0.10.1</span></div>
 
     <span class="header-label">Site:</span>
     <select id="site-select"></select>
@@ -541,7 +541,7 @@ select:focus, input:focus {
     <input type="text" id="dec-input" value="-45 00 00" placeholder="-45 00 00">
 
     <span class="header-label">Epoch:</span>
-    <input type="text" id="epoch-input" value="2000.0">
+    <input type="text" id="epoch-input" value="2000.0" title="Equinox of the input RA/Dec. Defaults to J2000.0 (skycalc.c defaults to 1950)">
   </div>
 
   <div class="header-row2">

@@ -35,6 +35,8 @@ Download `skycalc.html` and open it in a browser. That's it.
 12.0           (decimal)
 ```
 
+**Epoch** — input coordinates are interpreted as **J2000.0** by default. Note that `skycalc.c` defaults to **1950**, so to compare against the C program either enter 1950 here or set the C program's epoch (`e`) to 2000.
+
 **Sites** — select from the dropdown or choose *Custom Site* to enter coordinates manually.
 
 **Time** — click **▶ NOW** for live updating, or enter a date/time manually. The UT checkbox controls whether the entered time is Universal Time or local site time.
