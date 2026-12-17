@@ -136,3 +136,18 @@ bugs, and should be preserved:
 Also *absent* from the JS (feature omissions, not accuracy trade-offs): the
 solar/lunar-eclipse, `planet_alert`, and
 lunar-limb-proximity warnings that C prints in its circumstances output.
+
+## Known limitations (kept to match `skycalc.c`)
+
+- **US daylight-saving dates are the pre-2007 rule.** The "USA" DST rule
+  (`findDSTBounds`, `useDST = 1`) starts DST on the 1st Sunday in April and
+  ends it on the last Sunday in October, as in `skycalc.c`. Since 2007 the US
+  uses the 2nd Sunday in March → 1st Sunday in November, so for about three
+  weeks in March and one week in early November the US presets (Kitt Peak,
+  Palomar, Mt. Hopkins, McDonald, Baltimore, Lick) show local times one hour
+  off the real clock. UT, LMST and all positions are unaffected. Left as in C
+  so the port stays number-for-number with the binary; to use real US clock
+  time in those weeks, work in UT, or use a custom site with DST rule
+  "None" and the daylight-time zone (e.g. −7 for Palomar).
+  (The Australian and EU rules match current practice; the Chilean rule
+  follows `skycalc.c` and Chile's rules have changed several times.)

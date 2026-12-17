@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SkyCalc HTML v0.10.8 — Astronomical Calculator</title>
+<title>SkyCalc HTML v0.10.9 — Astronomical Calculator</title>
 <style>
 :root {
   --bg:      #0d1117;
@@ -131,6 +131,8 @@ select:focus, input:focus {
 #now-btn:hover { opacity: 0.85; }
 
 #date-input { width: 130px; }
+.day-step { display: inline-flex; align-items: center; gap: 4px; }
+.day-step .icon-btn { font-size: 11px; padding: 6px 7px; }
 #time-input { width: 90px; }
 
 .ut-label {
@@ -285,11 +287,25 @@ select:focus, input:focus {
 }
 
 /* ── Almanac ── */
+/* Night span heading above both Almanac cards, so a long cross-month span
+   (e.g. Tue 31 Mar → Wed 1 Apr) can't wrap a card title onto two lines. */
+.almanac-night {
+  max-width: 900px;
+  margin: 0 0 10px 2px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+
 .almanac-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
   max-width: 900px;
+}
+
+@media (max-width: 600px) {
+  .almanac-grid { grid-template-columns: 1fr; }
 }
 
 .almanac-card {
@@ -370,7 +386,7 @@ select:focus, input:focus {
 .sky-grad .almanac-event.night-centre {
   border: 1px solid #9cc8ff;
   border-radius: 6px;
-  background: rgba(88, 166, 255, 0.12);
+  background: #000;
 }
 .night-centre .event-label { color: #9cc8ff; font-weight: 600; }
 .night-centre .event-lmst  { font-weight: 600; }
@@ -573,7 +589,7 @@ select:focus, input:focus {
 ══════════════════════════════════════════════ -->
 <div id="header">
   <div class="header-row1">
-    <div class="logo">SkyCalc HTML <span style="font-size:0.55em;opacity:0.6;font-weight:400;letter-spacing:0">v0.10.8</span></div>
+    <div class="logo">SkyCalc HTML <span style="font-size:0.55em;opacity:0.6;font-weight:400;letter-spacing:0">v0.10.9</span></div>
 
     <span class="header-label">Site:</span>
     <select id="site-select"></select>
@@ -593,7 +609,11 @@ select:focus, input:focus {
   <div class="header-row2">
     <button id="now-btn" class="active">■ NOW</button>
 
-    <input type="date" id="date-input">
+    <span class="day-step">
+      <button id="day-prev" class="icon-btn" title="Previous day">&#9664;</button>
+      <input type="date" id="date-input">
+      <button id="day-next" class="icon-btn" title="Next day">&#9654;</button>
+    </span>
     <input type="text" id="time-input" placeholder="23:30:00">
 
     <label class="ut-label">
@@ -2878,7 +2898,12 @@ function populateSiteSelect() {
 }
 
 // ── Time input sync ────────────────────────────────────────────────
+// Round a JD to the nearest whole second before splitting it into a calendar
+// date, so e.g. 21:59:59.99998 shows as 22:00:00 rather than 21:59:60.
+function jdToSecond(jd) { return Math.round(jd * 86400) / 86400; }
+
 function updateTimeInputsFromJD(jd) {
+  jd = jdToSecond(jd);
   // Fields show UT when the UT box is checked, otherwise local site time —
   // matching how jdFromInputs() interprets them.
   let c;
@@ -2910,8 +2935,10 @@ function jdFromInputs() {
   if (elUTCheck.checked) {
     return dateToJD(y, mo, d, h, mn, s);
   } else {
-    // Local time entered — convert using site zone
-    const jdGuess = dateToJD(y, mo, d, h, mn, s);
+    // Local time entered — convert using site zone. Look up DST at the
+    // standard-time UT (as skycalc.c trueJD does), not at the local digits
+    // read as UT, which picks the wrong offset for hours around a DST change.
+    const jdGuess = dateToJD(y, mo, d, h, mn, s) + AppState.site.stdz / 24;
     const { zone } = getDSTInfo(jdGuess, AppState.site);
     return dateToJD(y, mo, d, h, mn, s) + zone / 24;
   }
@@ -2954,7 +2981,7 @@ function updateHeaderJD() {
 // Always-visible local site date/time in the top row, so both UT (in the
 // input fields) and local time are shown at once regardless of the UT box.
 function updateLocalReadout() {
-  const jd = AppState.jdUT;
+  const jd = jdToSecond(AppState.jdUT);
   const { zone } = getDSTInfo(jd, AppState.site);
   const loc = jdToLocalCal(jd, zone);
   const zSign = zone <= 0 ? '+' : '−';
@@ -3080,13 +3107,16 @@ function renderCircumstances() {
 // ── Render Almanac ─────────────────────────────────────────────────
 function evtRow(label, times, cls, rowCls) {
   const lcls = cls ? ` class="${cls}"` : '';
-  const lmstLine = times.lmst ? `<div class="event-lmst">LMST ${times.lmst}</div>` : '';
+  // Always emit all three lines (blank when an event doesn't happen, e.g. no
+  // moonrise tonight) so every row keeps the same height.
+  const utLine   = times.ut   ? `${times.ut}`          : '&nbsp;';
+  const lmstLine = times.lmst ? `LMST ${times.lmst}`  : '&nbsp;';
   return `<div class="almanac-event${rowCls ? ' ' + rowCls : ''}">
     <span class="event-label">${label}</span>
     <div class="event-times">
       <div class="event-local${lcls}">${times.local}</div>
-      <div class="event-ut">${times.ut}</div>
-      ${lmstLine}
+      <div class="event-ut">${utLine}</div>
+      <div class="event-lmst">${lmstLine}</div>
     </div>
   </div>`;
 }
@@ -3136,26 +3166,50 @@ function moonPhaseSVG(illum, waxing, southern, id, size = 140) {
   </svg>`;
 }
 
+// Sky colour at each Sun & twilight row; the gradient runs through these at
+// the rows' measured centres, so its darkest point (jet black) sits exactly on
+// Night centre wherever that row falls.
+const SKY_COLOURS = {
+  'sky-sun': '#c2552a', 'sky-civil': '#8a3f6e', 'sky-naut': '#34407e',
+  'sky-astro': '#231b55', 'sky-mid': '#0a0e20', 'sky-nc': '#000000',
+};
+function setSkyGradient() {
+  const grad = document.querySelector('#almanac-content .sky-grad');
+  if (!grad || !grad.clientHeight) return;          // tab hidden: keep CSS default
+  const H = grad.getBoundingClientRect();
+  const stops = [`${SKY_COLOURS['sky-sun']} 0%`];
+  for (const row of grad.children) {
+    const key = Object.keys(SKY_COLOURS).find(k => row.classList.contains(k));
+    if (!key) continue;
+    const r = row.getBoundingClientRect();
+    const pct = ((r.top + r.height / 2 - H.top) / H.height * 100).toFixed(2);
+    stops.push(`${SKY_COLOURS[key]} ${pct}%`);
+  }
+  stops.push(`${SKY_COLOURS['sky-sun']} 100%`);
+  grad.style.background = `linear-gradient(180deg, ${stops.join(', ')})`;
+}
+window.addEventListener('resize', () => { if (AppState.activeTab === 'almanac') setSkyGradient(); });
+
 function renderAlmanac() {
   const a = computeAlmanac(AppState);
 
   // Night centre goes just before or after midnight, whichever is its time order.
-  const midRow    = evtRow('Midnight',     a.midnight);
-  const centreRow = evtRow('Night centre', a.nightCenter, null, 'night-centre');
+  const midRow    = evtRow('Midnight',     a.midnight,    null, 'sky-mid');
+  const centreRow = evtRow('Night centre', a.nightCenter, null, 'sky-nc night-centre');
   const centreFirst = a.nightCenter.jd && a.nightCenter.jd < a.midnight.jd;
 
   const sunSection = `<div class="almanac-card">
-    <div class="card-title">Sun &amp; twilight — night of ${a.nightSpan}</div>
+    <div class="card-title">Sun &amp; twilight</div>
     <div class="sky-grad">
-    ${evtRow('Sunset',                     a.sunset)}
-    ${evtRow('Civil 6° twilight eve',      a.eveT6)}
-    ${evtRow('Nautical 12° twilight eve',  a.eveT12)}
-    ${evtRow('Astro 18° twilight eve',     a.eveT18)}
+    ${evtRow('Sunset',                     a.sunset,  null, 'sky-sun')}
+    ${evtRow('Civil 6° twilight eve',      a.eveT6,   null, 'sky-civil')}
+    ${evtRow('Nautical 12° twilight eve',  a.eveT12,  null, 'sky-naut')}
+    ${evtRow('Astro 18° twilight eve',     a.eveT18,  null, 'sky-astro')}
     ${centreFirst ? centreRow + midRow : midRow + centreRow}
-    ${evtRow('Astro 18° twilight morn',    a.mornT18)}
-    ${evtRow('Nautical 12° twilight morn', a.mornT12)}
-    ${evtRow('Civil 6° twilight morn',     a.mornT6)}
-    ${evtRow('Sunrise',                    a.sunrise)}
+    ${evtRow('Astro 18° twilight morn',    a.mornT18, null, 'sky-astro')}
+    ${evtRow('Nautical 12° twilight morn', a.mornT12, null, 'sky-naut')}
+    ${evtRow('Civil 6° twilight morn',     a.mornT6,  null, 'sky-civil')}
+    ${evtRow('Sunrise',                    a.sunrise, null, 'sky-sun')}
     </div>
   </div>`;
 
@@ -3195,7 +3249,9 @@ function renderAlmanac() {
   </div>`;
 
   document.getElementById('almanac-content').innerHTML =
-    `<div class="almanac-grid">${sunSection}${moonSection}</div>${darkBox}`;
+    `<div class="almanac-night">Night of ${a.nightSpan}</div>`
+    + `<div class="almanac-grid">${sunSection}${moonSection}</div>${darkBox}`;
+  setSkyGradient();
 }
 
 // ── Render Planets ─────────────────────────────────────────────────
@@ -3525,6 +3581,40 @@ elDate.addEventListener('change', () => {
   renderActiveTab();
   updateHeaderJD();
 });
+
+// Step the date field by ±1 calendar day, keeping the clock time shown (so a
+// DST change doesn't shift the hour), then recompute as if the date were typed.
+function stepDay(delta) {
+  stopNowMode();
+  const [y, mo, d] = elDate.value.split('-').map(Number);
+  const c = caldat(dateToJD(y, mo, d, 12, 0, 0) + delta);
+  elDate.value = `${String(c.y).padStart(4,'0')}-${String(c.mo).padStart(2,'0')}-${String(c.d).padStart(2,'0')}`;
+  AppState.jdUT = jdFromInputs();
+  renderActiveTab();
+  updateHeaderJD();
+}
+// Press and hold to repeat: one step on press, then (after a short pause, so a
+// normal click steps only once) eight steps a second until released. Keyboard
+// activation (Enter/Space, click with detail 0) steps once.
+function holdToRepeat(btn, delta) {
+  let delay = null, timer = null;
+  const stop = () => {
+    clearTimeout(delay); clearInterval(timer);
+    delay = timer = null;
+  };
+  btn.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    try { btn.setPointerCapture(e.pointerId); } catch (_) { /* keep working without capture */ }
+    stepDay(delta);
+    stop();
+    delay = setTimeout(() => { timer = setInterval(() => stepDay(delta), 125); }, 400);
+  });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => btn.addEventListener(ev, stop));
+  btn.addEventListener('click', e => { if (e.detail === 0) stepDay(delta); });
+}
+holdToRepeat(document.getElementById('day-prev'), -1);
+holdToRepeat(document.getElementById('day-next'), +1);
 
 elTime.addEventListener('change', () => {
   stopNowMode();

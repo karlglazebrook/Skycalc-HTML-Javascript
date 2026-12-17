@@ -1,5 +1,41 @@
 # Changelog
 
+## v0.10.9 — 2026-12-17
+
+### Time chooser
+
+- **◀ / ▶ buttons** beside the date step back / forward one day, keeping the
+  clock time shown (so a DST change doesn't shift the hour). Hold one down to
+  repeat at 8 days a second after a short pause; a normal click steps once.
+
+### Almanac
+
+- The night span is now a heading above both cards ("Night of Wed 31 Mar →
+  Thu 1 Apr 2027"), so long cross-month spans no longer wrap the card title.
+- On narrow (phone-width) screens the Sun & twilight and Moon cards stack.
+- Event rows with no time (e.g. no moonrise tonight) keep full row height.
+- **Night centre** has a jet-black background, and the sky gradient is built
+  from the rows' measured positions so its darkest point sits on Night centre
+  whether it falls before or after Midnight.
+
+### Fixes
+
+- Typed **local times** near a DST change took the wrong offset (for up to
+  ~11 h before an Australian change, e.g. 21:00 on 3 Apr 2027 was treated as
+  UTC+10). DST is now looked up at the standard-time UT, as skycalc.c's
+  `trueJD` does.
+- Clock times could display as e.g. `21:59:60`; they are now rounded to the
+  second before splitting into h/m/s.
+
+### Docs
+
+- `tests/TESTS.md`: new "Known limitations" section — the US DST rule is the
+  pre-2007 one from skycalc.c (1st Sun Apr → last Sun Oct), kept for fidelity.
+
+No change to any computed astronomical quantity.
+
+---
+
 ## v0.10.8 — 2026-12-17
 
 ### Planets
