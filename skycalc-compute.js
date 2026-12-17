@@ -242,6 +242,7 @@ function computeCircumstances(state) {
     ha, alt, az, secz, pa,
     sunAlt,
     moonAlt, moonPhase, moonIllum, moonWaxing, moonDistDeg, moonSky,
+    moonRA: moon.topora, moonDec: moon.topodec,   // topocentric, of date
     hc, bjd, dt,
     gal, ecl
   };
@@ -397,6 +398,8 @@ function computeAlmanac(state) {
     moonDarkHours,
     moonIllumMid,
     moonWaxingMid,
+    moonRAMid:  moonMid.topora,    // topocentric, of date, at local midnight
+    moonDecMid: moonMid.topodec,
     moonPhaseMid: moonPhaseText(jdmid),
     lmstMid,
     locDate: fmtDate(locCal),

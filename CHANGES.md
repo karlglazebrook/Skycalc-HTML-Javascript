@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.10.6 — 2026-12-17
+
+### Moon position
+
+- **Almanac** Moon card: new **RA / Dec at midnight** row.
+- **Circumstances** Sky card: new **Moon RA** and **Moon Dec** rows (current,
+  live in NOW mode).
+- Both are topocentric, of date (the same `accumoon` position used for the
+  Moon's altitude); the current values match the Planets tab's Moon row.
+  `computeAlmanac` returns `moonRAMid` / `moonDecMid`, and
+  `computeCircumstances` returns `moonRA` / `moonDec`.
+
+No change to any existing computed number.
+
+---
+
 ## v0.10.5 — 2026-12-17
 
 ### Planets
