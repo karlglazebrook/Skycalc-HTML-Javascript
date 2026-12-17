@@ -47,31 +47,30 @@ function jdToLocalCal(jd, zone) {
 }
 
 // ── Formatting helpers ─────────────────────────────────────────────
+// Split |x| (hours or degrees) into whole units, minutes and seconds, rounding
+// to `decimals` places of seconds FIRST so a value like 2.99999 gives
+// 3 00 00 rather than 2 59 60.
+function splitSexa(x, decimals) {
+  const scale = Math.pow(10, decimals);
+  const ticks = Math.round(Math.abs(x) * 3600 * scale);   // in 1/scale seconds
+  const a = Math.floor(ticks / (3600 * scale));
+  const rem = ticks - a * 3600 * scale;
+  const b = Math.floor(rem / (60 * scale));
+  const c = (rem - b * 60 * scale) / scale;
+  const cs = decimals > 0 ? c.toFixed(decimals).padStart(decimals + 3, '0')
+                          : String(c).padStart(2, '0');
+  return { a, b: String(b).padStart(2, '0'), c: cs };
+}
+
 function fmtHMS(hrs, decimals) {
   if (decimals === undefined) decimals = 1;
-  const neg = hrs < 0;
-  const abs = Math.abs(hrs);
-  const h = Math.trunc(abs);
-  const mf = (abs - h) * 60;
-  const m = Math.trunc(mf);
-  const s = (mf - m) * 60;
-  let ss;
-  if (decimals > 0) {
-    ss = s.toFixed(decimals).padStart(decimals + 3, '0');
-  } else {
-    ss = Math.round(s).toString().padStart(2, '0');
-  }
-  return `${neg ? '&minus;' : ''}${h}<span class="unit">h</span>${String(m).padStart(2,'0')}<span class="unit">m</span>${ss}<span class="unit">s</span>`;
+  const { a: h, b: m, c: ss } = splitSexa(hrs, decimals);
+  return `${hrs < 0 ? '&minus;' : ''}${h}<span class="unit">h</span>${m}<span class="unit">m</span>${ss}<span class="unit">s</span>`;
 }
 
 function fmtHMSplain(hrs) {
-  const neg = hrs < 0;
-  const abs = Math.abs(hrs);
-  const h = Math.trunc(abs);
-  const mf = (abs - h) * 60;
-  const m = Math.trunc(mf);
-  const s = Math.round((mf - m) * 60);
-  return `${neg ? '-' : ''}${h}h${String(m).padStart(2,'0')}m${String(s).padStart(2,'0')}s`;
+  const { a: h, b: m, c: s } = splitSexa(hrs, 0);
+  return `${hrs < 0 ? '-' : ''}${h}h${m}m${s}s`;
 }
 
 function fmtHA(hrs) {
@@ -83,13 +82,8 @@ function fmtHA(hrs) {
 
 function fmtDMS(deg, decimals) {
   if (decimals === undefined) decimals = 0;
-  const neg = deg < 0;
-  const abs = Math.abs(deg);
-  const d = Math.trunc(abs);
-  const mf = (abs - d) * 60;
-  const m = Math.trunc(mf);
-  const s = decimals > 0 ? ((mf - m) * 60).toFixed(decimals) : Math.round((mf - m) * 60).toString();
-  return `${neg ? '&minus;' : '+'}${d}&deg;${String(m).padStart(2,'0')}&prime;${String(s).padStart(2,'0')}&Prime;`;
+  const { a: d, b: m, c: s } = splitSexa(deg, decimals);
+  return `${deg < 0 ? '&minus;' : '+'}${d}&deg;${m}&prime;${s}&Prime;`;
 }
 
 function fmtDeg(deg, dec) {

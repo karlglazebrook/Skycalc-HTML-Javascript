@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.10.8 — 2026-12-17
+
+### Planets
+
+- The Planets table shows **Dec in sexagesimal** (±dd°mm′ss″) instead of
+  decimal degrees, matching the RA column.
+
+### Fixes
+
+- Sexagesimal formatting (`fmtHMS`, `fmtHMSplain`, `fmtDMS`) now rounds to the
+  displayed precision *before* splitting into units, so values near a boundary
+  no longer show as e.g. `+2°59′60″` or `1h59m60s` (now `+3°00′00″`,
+  `2h00m00s`). Affects RA, Dec and HA displays throughout the app.
+
+No change to any computed number.
+
+---
+
 ## v0.10.7 — 2026-12-17
 
 ### Planets
