@@ -423,7 +423,11 @@ function computePlanets(state) {
 
   const rows = [];
   rows.push({ name:'Sun',  ra:sun.topora,  dec:sun.topodec,  ha:sunHA,  alt:sunAz.alt,  az:sunAz.az,  secz:secantZ(sunAz.alt),  type:'sun' });
-  rows.push({ name:'Moon', ra:moon.topora, dec:moon.topodec, ha:moonHA, alt:moonAz.alt, az:moonAz.az, secz:secantZ(moonAz.alt), type:'moon' });
+  // Phase for the Moon photo: illuminated fraction from the sun–moon elongation
+  // (as in computeCircumstances); waxing when the moon is east of the sun.
+  const illum  = 0.5 * (1 - Math.cos(subtend(moon.topora, moon.topodec, sun.topora, sun.topodec)));
+  const waxing = adjTime(moon.topora - sun.topora) > 0;
+  rows.push({ name:'Moon', ra:moon.topora, dec:moon.topodec, ha:moonHA, alt:moonAz.alt, az:moonAz.az, secz:secantZ(moonAz.alt), type:'moon', illum, waxing });
 
   for (let i = 0; i < 9; i++) {
     if (!planets[i]) continue;

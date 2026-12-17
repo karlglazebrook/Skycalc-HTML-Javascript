@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.10.5 — 2026-12-17
+
+### Planets
+
+- The Planets tab shows the **Moon photo** below the table, shaded to the
+  current phase (live in NOW mode), with % lit, waxing/waning and hemisphere.
+  `computePlanets` adds `illum` and `waxing` to the Moon row.
+
+No change to any computed number.
+
+---
+
 ## v0.10.4 — 2026-12-17
 
 ### Circumstances
