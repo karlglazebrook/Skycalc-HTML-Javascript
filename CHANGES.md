@@ -1,5 +1,27 @@
 # Changelog
 
+## v0.10.2 — 2026-12-17
+
+### Almanac
+
+- Twilight rows now name their sun altitude: **Civil 6°**, **Nautical 12°**,
+  **Astro 18° twilight** (eve / morn).
+- Added a **Midnight** row (local, UT and LMST, like the other events),
+  replacing the "LMST at midnight" line in the Moon card.
+- **Night centre** moved into the Sun & twilight list, placed just before or
+  after Midnight by time order, and highlighted.
+- The Sun & twilight rows sit on one **continuous sky gradient** — orange at
+  sunset/sunrise through rose, blue and violet to black at midnight.
+- The Moon card shows the **phase at midnight on a real Moon photo** (NASA LRO
+  nearside mosaic, public domain, embedded), with the unlit part shaded, and
+  turned 180° for southern sites. Credited in the Credits tab.
+- `computeAlmanac` also returns `midnight`, `moonWaxingMid`, and a `jd` on each
+  event time.
+
+No change to any computed number.
+
+---
+
 ## v0.10.1 — 2026-10-28
 
 ### Documentation

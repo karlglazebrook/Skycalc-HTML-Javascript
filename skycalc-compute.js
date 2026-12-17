@@ -326,6 +326,8 @@ function computeAlmanac(state) {
   // skycalc.c's ill_frac = 0.5*(1 - cos(subtend(moon, sun))).
   const moonIllumMid = 0.5 * (1 - Math.cos(
     subtend(moonMid.topora, moonMid.topodec, sunMid.ra, sunMid.dec)));
+  // Waxing when the moon is east of the sun (RA ahead by 0–12 h).
+  const moonWaxingMid = adjTime(moonMid.topora - sunMid.ra) > 0;
 
   // Moonrise / moonset — skycalc.c print_tonight method: the initial guess
   // comes from the moon's hour angle at midnight (not a fixed ±6 h offset),
@@ -368,6 +370,7 @@ function computeAlmanac(state) {
   function fmt(jd_evt) {
     if (!jd_evt) return { local: '—', ut: '', lmst: '' };
     return {
+      jd:    jd_evt,
       local: fmtLocalTime(jd_evt, zone),
       ut:    fmtUTTime(jd_evt),
       lmst:  fmtSidHM(lst(jd_evt, site.longit)),
@@ -386,11 +389,13 @@ function computeAlmanac(state) {
     eveT6:    fmt(jdEveT6),
     mornT6:   fmt(jdMornT6),
     nightCenter: fmt(jdNightCenter),
+    midnight: fmt(jdmid),
     moonrise: fmt(showMoonrise ? jdMoonrise : null),
     moonset:  fmt(showMoonset  ? jdMoonset  : null),
     darkHours,
     moonDarkHours,
     moonIllumMid,
+    moonWaxingMid,
     moonPhaseMid: moonPhaseText(jdmid),
     lmstMid,
     locDate: fmtDate(locCal),
