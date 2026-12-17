@@ -213,6 +213,7 @@ function computeCircumstances(state) {
   // not the lunar-age approximation.
   const sunMoonSep  = subtend(moon.topora, moon.topodec, sun.topora, sun.topodec);
   const moonIllum   = 0.5 * (1 - Math.cos(sunMoonSep));
+  const moonWaxing  = adjTime(moon.topora - sun.topora) > 0;   // moon east of sun
   const moonDistRad = subtend(prec.ra, prec.dec, moon.topora, moon.topodec);
   const moonDistDeg = moonDistRad * DEG_IN_RADIAN;
   // Lunar contribution to sky brightness at the object (V mag/arcsec²),
@@ -240,7 +241,7 @@ function computeCircumstances(state) {
     prec,
     ha, alt, az, secz, pa,
     sunAlt,
-    moonAlt, moonPhase, moonIllum, moonDistDeg, moonSky,
+    moonAlt, moonPhase, moonIllum, moonWaxing, moonDistDeg, moonSky,
     hc, bjd, dt,
     gal, ecl
   };

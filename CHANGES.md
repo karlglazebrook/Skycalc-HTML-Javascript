@@ -1,5 +1,27 @@
 # Changelog
 
+## v0.10.4 — 2026-12-17
+
+### Circumstances
+
+- The **Sky** card now shows the Moon photo shaded to the **current** phase
+  (live in NOW mode), with a waxing/waning caption, matching the Almanac.
+  `computeCircumstances` also returns `moonWaxing`.
+- The embedded Moon photo is defined once and shared by both phase graphics,
+  so the once-a-second NOW re-render doesn't re-parse it; each graphic has its
+  own SVG ids so the two tabs can't pick up each other's shading.
+
+### Custom site
+
+- The site editor warns when the **time zone is more than 3 h off the
+  longitude's solar time**. The Almanac night is centred on local clock
+  midnight (as in skycalc.c), so e.g. lon 150°E with zone 0 put "midnight" at
+  ~10 am solar time and gave negative astronomical dark hours.
+
+No change to any computed number.
+
+---
+
 ## v0.10.3 — 2026-12-17
 
 ### Almanac
