@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SkyCalc HTML v0.10.2 — Astronomical Calculator</title>
+<title>SkyCalc HTML v0.10.3 — Astronomical Calculator</title>
 <style>
 :root {
   --bg:      #0d1117;
@@ -349,14 +349,22 @@ select:focus, input:focus {
     #c2552a 0%, #8a3f6e 12%, #34407e 26%, #231b55 38%, #080c1e 48%,
     #080c1e 56%, #231b55 66%, #34407e 76%, #8a3f6e 88%, #c2552a 100%);
 }
-.sky-grad .almanac-event {
+/* Moon card rows: a moonlit violet → night-blue band to match. */
+.moon-grad {
+  border-radius: 6px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #4a3d78 0%, #2c2a5a 50%, #131a36 100%);
+}
+:is(.sky-grad, .moon-grad) .almanac-event {
   padding: 7px 10px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
-.sky-grad .event-label { color: #e6edf3; }
-.sky-grad .event-local { color: #ffffff; }
-.sky-grad .event-ut    { color: #d0d6de; }
-.sky-grad .event-lmst  { color: #9cc8ff; opacity: 1; }
+:is(.sky-grad, .moon-grad) .almanac-event:last-child { border-bottom: none; }
+:is(.sky-grad, .moon-grad) .event-label { color: #e6edf3; }
+:is(.sky-grad, .moon-grad) .event-local { color: #ffffff; }
+:is(.sky-grad, .moon-grad) .event-ut    { color: #d0d6de; }
+:is(.sky-grad, .moon-grad) .event-lmst  { color: #9cc8ff; opacity: 1; }
+.moon-grad .moon-lit { color: #d9c2ff; }
 
 .sky-grad .almanac-event.night-centre {
   border: 1px solid #9cc8ff;
@@ -557,7 +565,7 @@ select:focus, input:focus {
 ══════════════════════════════════════════════ -->
 <div id="header">
   <div class="header-row1">
-    <div class="logo">SkyCalc HTML <span style="font-size:0.55em;opacity:0.6;font-weight:400;letter-spacing:0">v0.10.2</span></div>
+    <div class="logo">SkyCalc HTML <span style="font-size:0.55em;opacity:0.6;font-weight:400;letter-spacing:0">v0.10.3</span></div>
 
     <span class="header-label">Site:</span>
     <select id="site-select"></select>
@@ -3124,11 +3132,13 @@ function renderAlmanac() {
   const illumPct = (a.moonIllumMid * 100).toFixed(0);
   const moonSection = `<div class="almanac-card">
     <div class="card-title">Moon</div>
+    <div class="moon-grad">
     ${evtRow('Moonset',  a.moonset,  'astro')}
     ${evtRow('Moonrise', a.moonrise, 'astro')}
     <div class="almanac-event">
       <span class="event-label">Phase at midnight</span>
-      <span class="event-times"><span class="event-local" style="color:var(--moon)">${illumPct}% lit</span><div class="event-ut">${a.moonPhaseMid}</div></span>
+      <span class="event-times"><span class="event-local moon-lit">${illumPct}% lit</span><div class="event-ut">${a.moonPhaseMid}</div></span>
+    </div>
     </div>
     <div class="moon-phase-graphic">
       ${moonPhaseSVG(a.moonIllumMid, a.moonWaxingMid, AppState.site.lat < 0)}

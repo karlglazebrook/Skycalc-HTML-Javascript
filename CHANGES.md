@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.10.3 — 2026-12-17
+
+### Almanac
+
+- The **Moon card** rows (moonset, moonrise, phase) now sit on a matching
+  moonlit violet → night-blue gradient, styled like the Sun & twilight rows.
+
+No change to any computed number.
+
+---
+
 ## v0.10.2 — 2026-12-17
 
 ### Almanac
