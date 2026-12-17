@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SkyCalc HTML v0.10.9 — Astronomical Calculator</title>
+<title>SkyCalc HTML v0.10.10 — Astronomical Calculator</title>
 <style>
 :root {
   --bg:      #0d1117;
@@ -132,6 +132,55 @@ select:focus, input:focus {
 
 #date-input { width: 130px; }
 .day-step { display: inline-flex; align-items: center; gap: 4px; }
+
+/* Calendar popover from the 📅 button beside NOW. */
+.cal-wrap { position: relative; display: inline-flex; }
+:is(#cal-btn, #clock-btn) { display: inline-flex; align-items: center; padding: 5px 7px; }
+:is(#cal-btn, #clock-btn) svg { display: block; }
+.cal-pop {
+  position: absolute; top: calc(100% + 6px); left: 0; z-index: 50;
+  background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+  padding: 10px; width: 236px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+.cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.cal-head span { font-weight: 600; font-size: 13px; color: var(--text); }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+.cal-grid .dow { font-size: 10px; color: var(--muted); padding: 2px 0; }
+.cal-grid button {
+  background: none; border: 1px solid transparent; border-radius: 4px; color: var(--text);
+  font-size: 12px; padding: 5px 0; cursor: pointer; font-family: inherit;
+}
+.cal-grid button:hover { border-color: var(--accent); }
+.cal-grid button.today { border-color: var(--border); }
+.cal-grid button.sel { background: var(--accent); color: #0d1117; font-weight: 700; }
+.cal-foot { display: flex; justify-content: flex-end; margin-top: 8px; }
+
+/* Time popover: tonight's events, then an hour grid in night order. */
+.clock-pop { width: 290px; }
+.clock-pop h4 {
+  margin: 0 0 6px; font-size: 10px; font-weight: 700; letter-spacing: 1.2px;
+  text-transform: uppercase; color: var(--muted);
+}
+.clock-events { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin-bottom: 10px; }
+.clock-events button {
+  display: flex; justify-content: space-between; gap: 6px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 4px;
+  color: var(--text); font-size: 11px; padding: 4px 6px; cursor: pointer; text-align: left;
+}
+.clock-events button span:last-child { font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace; color: var(--accent); }
+.clock-events button:hover:not(:disabled) { border-color: var(--accent); }
+.clock-events button:disabled { opacity: 0.4; cursor: default; }
+.clock-events button.nc { border-color: #9cc8ff; }
+.clock-hours { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; }
+.clock-mins  { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; margin-top: 6px; }
+:is(.clock-hours, .clock-mins) button {
+  background: none; border: 1px solid transparent; border-radius: 4px; color: var(--text);
+  font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace; font-size: 12px;
+  padding: 4px 0; cursor: pointer;
+}
+:is(.clock-hours, .clock-mins) button:hover { border-color: var(--accent); }
+:is(.clock-hours, .clock-mins) button.sel { background: var(--accent); color: #0d1117; font-weight: 700; }
+.clock-hours button.day { color: var(--muted); }
 .day-step .icon-btn { font-size: 11px; padding: 6px 7px; }
 #time-input { width: 90px; }
 
@@ -143,6 +192,10 @@ select:focus, input:focus {
   font-size: 12px;
   cursor: pointer;
 }
+
+#dst-label.on { color: var(--amber); }
+#dst-label.manual { color: var(--accent); }
+.dst-auto { font-size: 11px; padding: 2px 6px; }
 
 #header-jd-lmst {
   margin-left: auto;
@@ -589,7 +642,7 @@ select:focus, input:focus {
 ══════════════════════════════════════════════ -->
 <div id="header">
   <div class="header-row1">
-    <div class="logo">SkyCalc HTML <span style="font-size:0.55em;opacity:0.6;font-weight:400;letter-spacing:0">v0.10.9</span></div>
+    <div class="logo">SkyCalc HTML <span style="font-size:0.55em;opacity:0.6;font-weight:400;letter-spacing:0">v0.10.10</span></div>
 
     <span class="header-label">Site:</span>
     <select id="site-select"></select>
@@ -608,18 +661,44 @@ select:focus, input:focus {
 
   <div class="header-row2">
     <button id="now-btn" class="active">■ NOW</button>
+    <span class="cal-wrap">
+      <button id="cal-btn" class="icon-btn" title="Pick a date from a calendar" aria-haspopup="dialog" aria-expanded="false">
+        <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4">
+          <rect x="1.5" y="2.5" width="13" height="12" rx="1.5"/><path d="M1.5 6.5h13M5 1v3M11 1v3"/>
+        </svg>
+      </button>
+      <div id="cal-pop" class="cal-pop" role="dialog" aria-label="Choose date" hidden></div>
+    </span>
 
     <span class="day-step">
       <button id="day-prev" class="icon-btn" title="Previous day">&#9664;</button>
       <input type="date" id="date-input">
       <button id="day-next" class="icon-btn" title="Next day">&#9654;</button>
     </span>
-    <input type="text" id="time-input" placeholder="23:30:00">
+    <span class="cal-wrap">
+      <button id="clock-btn" class="icon-btn" title="Pick a time: tonight's events or an hour" aria-haspopup="dialog" aria-expanded="false">
+        <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4">
+          <circle cx="8" cy="8" r="6.5"/><path d="M8 4v4l2.5 2"/>
+        </svg>
+      </button>
+      <div id="clock-pop" class="cal-pop clock-pop" role="dialog" aria-label="Choose time" hidden></div>
+    </span>
+    <span class="day-step">
+      <button id="time-prev" class="icon-btn" title="Back 30 minutes">&#9664;</button>
+      <input type="text" id="time-input" placeholder="23:30:00">
+      <button id="time-next" class="icon-btn" title="Forward 30 minutes">&#9654;</button>
+    </span>
 
     <label class="ut-label">
       <input type="checkbox" id="ut-check">
       UT
     </label>
+
+    <label class="ut-label" id="dst-label">
+      <input type="checkbox" id="dst-check">
+      <span id="dst-text">DST</span>
+    </label>
+    <button id="dst-auto" class="icon-btn dst-auto" title="Go back to the site's automatic DST rule" hidden>auto</button>
 
     <span class="local-readout">Local: <span id="local-now">—</span></span>
 
@@ -2277,10 +2356,14 @@ function horizDeg(site) {
   return Math.sqrt(2 * site.elevhoriz / 6378140) * DEG_IN_RADIAN;
 }
 
+// site.dstOverride (true / false, set from the UI's DST box) forces daylight
+// or standard time regardless of the site's DST rule; undefined = use the rule.
 function getDSTInfo(jd, site) {
   const cal = caldat(jd);
   const { jdb, jde } = findDSTBounds(cal.y, site.stdz, site.useDST);
-  const zone = zoneOffset(site.useDST, site.stdz, jd, jdb, jde);
+  const zone = (site.dstOverride === true || site.dstOverride === false)
+    ? site.stdz - (site.dstOverride ? 1 : 0)
+    : zoneOffset(site.useDST, site.stdz, jd, jdb, jde);
   return { zone, jdb, jde };
 }
 
@@ -2882,6 +2965,7 @@ const elNowBtn    = document.getElementById('now-btn');
 const elDate      = document.getElementById('date-input');
 const elTime      = document.getElementById('time-input');
 const elUTCheck   = document.getElementById('ut-check');
+const elDSTCheck  = document.getElementById('dst-check');
 const elHdrJD     = document.getElementById('hdr-jd');
 const elHdrLMST   = document.getElementById('hdr-lmst');
 const elLocalNow  = document.getElementById('local-now');
@@ -2899,8 +2983,11 @@ function populateSiteSelect() {
 
 // ── Time input sync ────────────────────────────────────────────────
 // Round a JD to the nearest whole second before splitting it into a calendar
-// date, so e.g. 21:59:59.99998 shows as 22:00:00 rather than 21:59:60.
-function jdToSecond(jd) { return Math.round(jd * 86400) / 86400; }
+// date, so e.g. 21:59:59.99998 shows as 22:00:00 rather than 21:59:60. A JD
+// near 2.46e6 only resolves ~40 µs, so caldat() of the rounded value can still
+// give 59.99996 s; nudging 0.1 s forward keeps the split inside the right
+// second (displays round seconds to the nearest integer, so 0.1 shows as 0).
+function jdToSecond(jd) { return Math.round(jd * 86400) / 86400 + 0.1 / 86400; }
 
 function updateTimeInputsFromJD(jd) {
   jd = jdToSecond(jd);
@@ -2987,6 +3074,38 @@ function updateLocalReadout() {
   const zSign = zone <= 0 ? '+' : '−';
   const zAbs  = Math.abs(zone);
   elLocalNow.textContent = `${fmtDate(loc)} ${fmtFullTime(loc)} (UTC${zSign}${zAbs})`;
+  updateDSTBox(zone);
+}
+
+// DST box on the time row: ticked when daylight time is in effect at the
+// current instant. Normally it follows the site's DST rule ("auto"); ticking or
+// unticking it forces daylight / standard time for this site until "auto" is
+// clicked or the site is changed.
+function updateDSTBox(zone) {
+  const s = AppState.site;
+  const manual = s.dstOverride === true || s.dstOverride === false;
+  const on = zone === s.stdz - 1;
+  elDSTCheck.checked = on;
+  const label = document.getElementById('dst-label');
+  label.classList.toggle('on', on && !manual);
+  label.classList.toggle('manual', manual);
+  document.getElementById('dst-text').textContent = manual ? 'DST (manual)' : 'DST';
+  label.title = manual
+    ? `Daylight saving forced ${on ? 'ON' : 'OFF'} for this site. Click "auto" to use its DST rule again.`
+    : (s.useDST === 0
+        ? 'This site has no DST rule. Tick to force daylight saving time.'
+        : `Daylight saving ${on ? 'is' : 'is not'} in effect now (site rule). Tick/untick to override.`);
+  document.getElementById('dst-auto').hidden = !manual;
+}
+
+// Changing DST reinterprets the local time shown in the fields (keeping the
+// typed clock time); in UT mode the instant is kept.
+function applyDSTChange() {
+  stopNowMode();
+  if (!elUTCheck.checked) AppState.jdUT = jdFromInputs();
+  updateTimeInputsFromJD(AppState.jdUT);
+  renderActiveTab();
+  updateHeaderJD();
 }
 
 // ── Tab switching ─────────────────────────────────────────────────
@@ -3525,6 +3644,7 @@ function saveModal() {
   const zoneE = parseFloat(document.getElementById('cs-zone').value)  || 0;
   x.stdz      = -zoneE;  // convert east hours to west-positive
   x.useDST    = parseInt(document.getElementById('cs-dst').value) || 0;
+  delete x.dstOverride;   // a newly saved DST rule takes effect
 
   // Update the dropdown option label
   const opts = elSite.options;
@@ -3540,10 +3660,21 @@ function saveModal() {
 }
 
 // ── Event listeners ────────────────────────────────────────────────
+elDSTCheck.addEventListener('change', () => {
+  AppState.site.dstOverride = elDSTCheck.checked;
+  applyDSTChange();
+});
+document.getElementById('dst-auto').addEventListener('click', () => {
+  delete AppState.site.dstOverride;
+  applyDSTChange();
+});
+
 elSite.addEventListener('change', () => {
+  SITES.forEach(s => delete s.dstOverride);   // a DST override applies to one site visit
   const idx = parseInt(elSite.value);
   AppState.site = SITES[idx];
   updateSiteCoords();
+  updateTimeInputsFromJD(AppState.jdUT);   // same instant, shown in the new site's local time
   if (AppState.site.code === 'x') openModal();
   else renderActiveTab();
   updateHeaderJD();
@@ -3582,6 +3713,168 @@ elDate.addEventListener('change', () => {
   updateHeaderJD();
 });
 
+// ── Calendar popover ────────────────────────────────────────────────
+// The date field stays a plain editable field (type digits / arrow keys); the
+// calendar button beside NOW opens this month grid. Picking a day writes the
+// field and fires its normal 'change' handler.
+const elCalBtn = document.getElementById('cal-btn');
+const elCalPop = document.getElementById('cal-pop');
+let calView = null;   // {y, mo} of the month shown
+
+function renderCalendar() {
+  const [sy, smo, sd] = elDate.value.split('-').map(Number);
+  const now = new Date();
+  const { y, mo } = calView;
+  const first = new Date(y, mo - 1, 1).getDay();          // 0 = Sunday
+  const ndays = new Date(y, mo, 0).getDate();
+  const title = new Date(y, mo - 1, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+  let cells = ['Su','Mo','Tu','We','Th','Fr','Sa'].map(d => `<div class="dow">${d}</div>`).join('');
+  cells += '<div></div>'.repeat(first);
+  for (let d = 1; d <= ndays; d++) {
+    const cls = [
+      (y === sy && mo === smo && d === sd) ? 'sel' : '',
+      (y === now.getFullYear() && mo === now.getMonth() + 1 && d === now.getDate()) ? 'today' : '',
+    ].join(' ').trim();
+    cells += `<button type="button" data-day="${d}" class="${cls}">${d}</button>`;
+  }
+  elCalPop.innerHTML = `<div class="cal-head">
+      <button type="button" class="icon-btn" data-nav="-1" title="Previous month">&#9664;</button>
+      <span>${title}</span>
+      <button type="button" class="icon-btn" data-nav="1" title="Next month">&#9654;</button>
+    </div>
+    <div class="cal-grid">${cells}</div>
+    <div class="cal-foot"><button type="button" class="icon-btn" data-today>Today</button></div>`;
+}
+
+function openCalendar() {
+  const [y, mo] = elDate.value.split('-').map(Number);
+  calView = { y: y || new Date().getFullYear(), mo: mo || new Date().getMonth() + 1 };
+  renderCalendar();
+  elCalPop.hidden = false;
+  elCalBtn.setAttribute('aria-expanded', 'true');
+}
+function closeCalendar() {
+  elCalPop.hidden = true;
+  elCalBtn.setAttribute('aria-expanded', 'false');
+}
+function pickDate(y, mo, d) {
+  elDate.value = `${String(y).padStart(4,'0')}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+  closeCalendar();
+  elDate.dispatchEvent(new Event('change'));
+}
+
+elCalBtn.addEventListener('click', e => {
+  e.stopPropagation();
+  if (typeof closeClock === 'function') closeClock();
+  if (elCalPop.hidden) openCalendar(); else closeCalendar();
+});
+elCalPop.addEventListener('click', e => {
+  e.stopPropagation();
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.nav) {
+    const m = calView.mo - 1 + Number(b.dataset.nav);
+    calView = { y: calView.y + Math.floor(m / 12), mo: ((m % 12) + 12) % 12 + 1 };
+    renderCalendar();
+  } else if (b.dataset.day) {
+    pickDate(calView.y, calView.mo, Number(b.dataset.day));
+  } else if ('today' in b.dataset) {
+    const t = new Date();
+    pickDate(t.getFullYear(), t.getMonth() + 1, t.getDate());
+  }
+});
+document.addEventListener('click', () => { if (!elCalPop.hidden) closeCalendar(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !elCalPop.hidden) closeCalendar(); });
+
+// ── Time popover ────────────────────────────────────────────────────
+// Tonight's Almanac events as one-click times, then an hour grid in night
+// order (12 … 23, 00 … 11 local) plus :00/:15/:30/:45. Hours after midnight
+// land on the morning date of the same night. In UT mode the grid is 00–23 UT
+// on the date shown.
+const elClockBtn = document.getElementById('clock-btn');
+const elClockPop = document.getElementById('clock-pop');
+
+function renderClock() {
+  const a = computeAlmanac(AppState);
+  const ev = [
+    ['Sunset', a.sunset], ['Sunrise', a.sunrise],
+    ['Civil 6° eve', a.eveT6], ['Civil 6° morn', a.mornT6],
+    ['Naut 12° eve', a.eveT12], ['Naut 12° morn', a.mornT12],
+    ['Astro 18° eve', a.eveT18], ['Astro 18° morn', a.mornT18],
+    ['Midnight', a.midnight], ['Night centre', a.nightCenter],
+    ['Moonrise', a.moonrise], ['Moonset', a.moonset],
+  ];
+  const evBtns = ev.map(([name, t]) =>
+    `<button type="button" ${t.jd ? `data-jd="${t.jd}"` : 'disabled'}${name === 'Night centre' ? ' class="nc"' : ''}>`
+    + `<span>${name}</span><span>${t.local}</span></button>`).join('');
+
+  const [hh, mm] = elTime.value.split(':').map(Number);
+  const hours = elUTCheck.checked
+    ? [...Array(24).keys()]
+    : [...Array(24).keys()].map(i => (i + 12) % 24);
+  const hourBtns = hours.map(h =>
+    `<button type="button" data-hour="${h}" class="${h === hh ? 'sel' : ''}${!elUTCheck.checked && h >= 7 && h < 17 ? ' day' : ''}">${String(h).padStart(2,'0')}</button>`).join('');
+  const minBtns = [0, 15, 30, 45].map(m =>
+    `<button type="button" data-min="${m}" class="${m === mm ? 'sel' : ''}">:${String(m).padStart(2,'0')}</button>`).join('');
+
+  elClockPop.innerHTML = `<h4>Tonight — ${a.nightSpan}</h4>
+    <div class="clock-events">${evBtns}</div>
+    <h4>Hour (${elUTCheck.checked ? 'UT' : 'local'})</h4>
+    <div class="clock-hours">${hourBtns}</div>
+    <div class="clock-mins">${minBtns}</div>`;
+}
+
+// Set the time fields to hour h (and minute m), keeping the same night: in
+// local mode an hour before noon goes on the morning date after the evening.
+function pickHour(h, m) {
+  let [y, mo, d] = elDate.value.split('-').map(Number);
+  const [curH] = elTime.value.split(':').map(Number);
+  if (!elUTCheck.checked) {
+    const eve = (curH < 12) ? -1 : 0;                     // evening date of this night
+    const c = caldat(dateToJD(y, mo, d, 12, 0, 0) + eve + (h < 12 ? 1 : 0));
+    y = c.y; mo = c.mo; d = c.d;
+  }
+  elDate.value = `${String(y).padStart(4,'0')}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+  elTime.value = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:00`;
+  stopNowMode();
+  AppState.jdUT = jdFromInputs();
+  renderActiveTab();
+  updateHeaderJD();
+}
+
+function closeClock() {
+  elClockPop.hidden = true;
+  elClockBtn.setAttribute('aria-expanded', 'false');
+}
+elClockBtn.addEventListener('click', e => {
+  e.stopPropagation();
+  if (!elCalPop.hidden) closeCalendar();
+  if (elClockPop.hidden) {
+    renderClock();
+    elClockPop.hidden = false;
+    elClockBtn.setAttribute('aria-expanded', 'true');
+  } else closeClock();
+});
+elClockPop.addEventListener('click', e => {
+  e.stopPropagation();
+  const b = e.target.closest('button');
+  if (!b || b.disabled) return;
+  if (b.dataset.jd) {
+    closeClock();
+    setInstant(Number(b.dataset.jd));
+  } else if (b.dataset.hour) {
+    const [, mm] = elTime.value.split(':').map(Number);
+    pickHour(Number(b.dataset.hour), [0, 15, 30, 45].includes(mm) ? mm : 0);
+    renderClock();                                       // stay open to pick minutes
+  } else if (b.dataset.min) {
+    const [hh] = elTime.value.split(':').map(Number);
+    closeClock();
+    pickHour(hh, Number(b.dataset.min));
+  }
+});
+document.addEventListener('click', () => { if (!elClockPop.hidden) closeClock(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !elClockPop.hidden) closeClock(); });
+
 // Step the date field by ±1 calendar day, keeping the clock time shown (so a
 // DST change doesn't shift the hour), then recompute as if the date were typed.
 function stepDay(delta) {
@@ -3593,10 +3886,27 @@ function stepDay(delta) {
   renderActiveTab();
   updateHeaderJD();
 }
+// Move to the previous / next half-hour mark (snapping onto the :00/:30 grid
+// first if the time is in between). Steps the instant, so the local clock
+// follows any DST change naturally.
+function setInstant(jd) {
+  stopNowMode();
+  AppState.jdUT = jd;
+  updateTimeInputsFromJD(jd);
+  renderActiveTab();
+  updateHeaderJD();
+}
+function stepHalfHour(dir) {
+  const STEP = 1800;                                      // seconds
+  const t = Math.round(AppState.jdUT * 86400);
+  const k = dir > 0 ? Math.floor(t / STEP) + 1 : Math.ceil(t / STEP) - 1;
+  setInstant(k * STEP / 86400);
+}
+
 // Press and hold to repeat: one step on press, then (after a short pause, so a
 // normal click steps only once) eight steps a second until released. Keyboard
 // activation (Enter/Space, click with detail 0) steps once.
-function holdToRepeat(btn, delta) {
+function holdToRepeat(btn, step) {
   let delay = null, timer = null;
   const stop = () => {
     clearTimeout(delay); clearInterval(timer);
@@ -3606,15 +3916,17 @@ function holdToRepeat(btn, delta) {
     if (e.button !== 0) return;
     e.preventDefault();
     try { btn.setPointerCapture(e.pointerId); } catch (_) { /* keep working without capture */ }
-    stepDay(delta);
+    step();
     stop();
-    delay = setTimeout(() => { timer = setInterval(() => stepDay(delta), 125); }, 400);
+    delay = setTimeout(() => { timer = setInterval(step, 125); }, 400);
   });
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => btn.addEventListener(ev, stop));
-  btn.addEventListener('click', e => { if (e.detail === 0) stepDay(delta); });
+  btn.addEventListener('click', e => { if (e.detail === 0) step(); });
 }
-holdToRepeat(document.getElementById('day-prev'), -1);
-holdToRepeat(document.getElementById('day-next'), +1);
+holdToRepeat(document.getElementById('day-prev'),  () => stepDay(-1));
+holdToRepeat(document.getElementById('day-next'),  () => stepDay(+1));
+holdToRepeat(document.getElementById('time-prev'), () => stepHalfHour(-1));
+holdToRepeat(document.getElementById('time-next'), () => stepHalfHour(+1));
 
 elTime.addEventListener('change', () => {
   stopNowMode();

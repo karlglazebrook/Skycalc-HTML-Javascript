@@ -17,6 +17,8 @@ A single-file HTML/JavaScript port of **John Thorstensen's** (Dartmouth College)
 - **Observability** — Seasonal new/full-moon table over a user-specified date range
 - **Credits** — Attribution for the original `skycalc.c` and this port
 - **▶ NOW mode** — Live 1-second update from system clock
+- **Date & time pickers** — calendar pop-up, a clock pop-up with one-click jumps to tonight's twilights / night centre / moonrise-set and an hour grid, and ◀ ▶ buttons that step by a day or 30 min (hold to repeat)
+- **DST box** — shows when daylight saving is in effect; tick/untick to override the site's rule
 - **14 preset sites** — AAT (default), Kitt Peak, ESO, VLT, Palomar, Mauna Kea, Lick, and more
 - **📍 My Location** — one click sets a custom site from your browser's geolocation
 - **Custom site** — a live coordinate readout beside the site selector; click it to view/edit any site's latitude, longitude, elevation, timezone, and DST rule
@@ -39,7 +41,7 @@ Download `skycalc.html` and open it in a browser. That's it.
 
 **Sites** — select from the dropdown or choose *Custom Site* to enter coordinates manually.
 
-**Time** — click **▶ NOW** for live updating, or enter a date/time manually. The UT checkbox controls whether the entered time is Universal Time or local site time.
+**Time** — click **▶ NOW** for live updating, or enter a date/time manually (type, use the arrow keys, or use the calendar / clock pop-ups and ◀ ▶ step buttons). The UT checkbox controls whether the entered time is Universal Time or local site time; the DST checkbox shows whether daylight saving is in effect and can be ticked or unticked to override the site's rule (click *auto* to go back).
 
 ---
 

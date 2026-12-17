@@ -35,10 +35,14 @@ function horizDeg(site) {
   return Math.sqrt(2 * site.elevhoriz / 6378140) * DEG_IN_RADIAN;
 }
 
+// site.dstOverride (true / false, set from the UI's DST box) forces daylight
+// or standard time regardless of the site's DST rule; undefined = use the rule.
 function getDSTInfo(jd, site) {
   const cal = caldat(jd);
   const { jdb, jde } = findDSTBounds(cal.y, site.stdz, site.useDST);
-  const zone = zoneOffset(site.useDST, site.stdz, jd, jdb, jde);
+  const zone = (site.dstOverride === true || site.dstOverride === false)
+    ? site.stdz - (site.dstOverride ? 1 : 0)
+    : zoneOffset(site.useDST, site.stdz, jd, jdb, jde);
   return { zone, jdb, jde };
 }
 

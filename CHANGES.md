@@ -1,5 +1,37 @@
 # Changelog
 
+## v0.10.10 — 2026-12-17
+
+### Time row
+
+- **DST box** beside UT: ticked (amber) when daylight saving is in effect at the
+  time shown, per the site's rule. Tick/untick to force daylight or standard
+  time for the current site — it then reads "DST (manual)" with an **auto**
+  button to return to the rule; changing site also returns to auto. The typed
+  local clock time is kept and reinterpreted. (Also a quick workaround for the
+  pre-2007 US DST dates.)
+- **Calendar button** right of NOW opens a month calendar (month arrows,
+  Today, selected/today marked); the date box stays directly editable.
+- **Clock button** left of the time box opens a panel with **tonight's events**
+  (sunset/sunrise, 6°/12°/18° twilights, midnight, night centre,
+  moonrise/set — one click jumps to that exact time) and an **hour grid in
+  night order** (12…23, 00…11; hours after midnight go on the morning date of
+  the same night) with :00/:15/:30/:45. In UT mode the grid is 00–23 UT.
+- **◀ ▶ around the time box** step 30 minutes on the half-hour grid, with
+  hold-to-repeat like the day buttons; steps follow DST changes.
+
+### Fixes
+
+- Changing site now refreshes the date/time fields to the new site's local
+  time (the instant is kept); previously they kept the old site's digits.
+- Clock times could still show `:60` seconds for some instants (JD precision
+  ~40 µs); now rounded and nudged so the split lands in the right second
+  (checked over 4000 local times at every preset site).
+
+No change to any computed astronomical quantity.
+
+---
+
 ## v0.10.9 — 2026-12-17
 
 ### Time chooser
