@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.10.7 — 2026-12-17
+
+### Planets
+
+- The Moon photo caption now also gives the Moon's current **RA and Dec**
+  (same format as Circumstances, taken from the table's Moon row).
+
+No change to any computed number.
+
+---
+
 ## v0.10.6 — 2026-12-17
 
 ### Moon position

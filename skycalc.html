@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SkyCalc HTML v0.10.6 — Astronomical Calculator</title>
+<title>SkyCalc HTML v0.10.7 — Astronomical Calculator</title>
 <style>
 :root {
   --bg:      #0d1117;
@@ -573,7 +573,7 @@ select:focus, input:focus {
 ══════════════════════════════════════════════ -->
 <div id="header">
   <div class="header-row1">
-    <div class="logo">SkyCalc HTML <span style="font-size:0.55em;opacity:0.6;font-weight:400;letter-spacing:0">v0.10.6</span></div>
+    <div class="logo">SkyCalc HTML <span style="font-size:0.55em;opacity:0.6;font-weight:400;letter-spacing:0">v0.10.7</span></div>
 
     <span class="header-label">Site:</span>
     <select id="site-select"></select>
@@ -3243,7 +3243,8 @@ function renderPlanets() {
   const south = AppState.site.lat < 0;
   html += `<div class="moon-phase-graphic">
     ${moonPhaseSVG(moon.illum, moon.waxing, south, 'plan-moon', 120)}
-    <div class="moon-phase-caption">Moon now: ${(moon.illum * 100).toFixed(0)}% lit · ${moon.waxing ? 'waxing' : 'waning'} · as seen from the ${south ? 'south' : 'north'}</div>
+    <div class="moon-phase-caption">Moon now: ${(moon.illum * 100).toFixed(0)}% lit · ${moon.waxing ? 'waxing' : 'waning'} · as seen from the ${south ? 'south' : 'north'}<br>
+      RA ${fmtHMS(moon.ra)} · Dec ${fmtDMS(moon.dec)}</div>
   </div>`;
   document.getElementById('planets-content').innerHTML = html;
 }
