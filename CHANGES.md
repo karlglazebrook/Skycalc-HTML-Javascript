@@ -1,5 +1,25 @@
 # Changelog
 
+## v0.10.12 — 2026-12-19
+
+### Circumstances
+
+- **Pointing** card: new **Zenith dist. (ZD)** row (90° − altitude, coloured
+  like Altitude), and **Azimuth** now gives a 16-point compass direction,
+  e.g. `136.64° (SE)`. Order: Hour angle, Altitude, Azimuth, ZD, Airmass, …
+- **Sky** card: new **Sun azimuth** and **Moon azimuth** rows, with compass
+  points. `computeCircumstances` returns `sunAz` and `moonAz` (the azimuths
+  from the existing altitude calculations; they match the Planets tab).
+
+### Planets
+
+- The **Az** column shows the compass direction in brackets, e.g.
+  `291.4° (WNW)`, with the degrees kept aligned.
+
+No change to any existing computed number.
+
+---
+
 ## v0.10.11 — 2026-12-18
 
 ### Time row

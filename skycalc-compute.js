@@ -201,11 +201,11 @@ function computeCircumstances(state) {
 
   const sun   = accusun(jd, lmst, site.lat);
   const sunHA = adjTime(lmst - sun.topora);
-  const { alt: sunAlt } = altit(sun.topodec, sunHA, site.lat);
+  const { alt: sunAlt, az: sunAz } = altit(sun.topodec, sunHA, site.lat);
 
   const moon   = accumoon(jd, site.lat, lmst, site.elevsea);
   const moonHA = adjTime(lmst - moon.topora);
-  const { alt: moonAlt } = altit(moon.topodec, moonHA, site.lat);
+  const { alt: moonAlt, az: moonAz } = altit(moon.topodec, moonHA, site.lat);
   const moonPhase = moonPhaseText(jd);
   // Illuminated fraction from the sun–moon elongation (skycalc.c ill_frac),
   // not the lunar-age approximation.
@@ -238,8 +238,8 @@ function computeCircumstances(state) {
     ra, dec, epoch,
     prec,
     ha, alt, az, secz, pa,
-    sunAlt,
-    moonAlt, moonPhase, moonIllum, moonWaxing, moonDistDeg, moonSky,
+    sunAlt, sunAz,
+    moonAlt, moonAz, moonPhase, moonIllum, moonWaxing, moonDistDeg, moonSky,
     moonRA: moon.topora, moonDec: moon.topodec,   // topocentric, of date
     hc, bjd, dt,
     gal, ecl

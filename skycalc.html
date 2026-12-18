@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SkyCalc HTML v0.10.11 — Astronomical Calculator</title>
+<title>SkyCalc HTML v0.10.12 — Astronomical Calculator</title>
 <style>
 :root {
   --bg:      #0d1117;
@@ -132,6 +132,7 @@ select:focus, input:focus {
 
 #date-input { width: 130px; }
 .day-step { display: inline-flex; align-items: center; gap: 4px; }
+.compass { display: inline-block; min-width: 5ch; text-align: left; color: var(--muted); }
 
 /* Date and time controls each sit in one outlined cluster that never wraps
    internally, so the header reads as two controls and wraps between them. */
@@ -657,7 +658,7 @@ select:focus, input:focus {
 ══════════════════════════════════════════════ -->
 <div id="header">
   <div class="header-row1">
-    <div class="logo">SkyCalc HTML <span style="font-size:0.55em;opacity:0.6;font-weight:400;letter-spacing:0">v0.10.11</span></div>
+    <div class="logo">SkyCalc HTML <span style="font-size:0.55em;opacity:0.6;font-weight:400;letter-spacing:0">v0.10.12</span></div>
 
     <span class="header-label">Site:</span>
     <select id="site-select"></select>
@@ -2543,11 +2544,11 @@ function computeCircumstances(state) {
 
   const sun   = accusun(jd, lmst, site.lat);
   const sunHA = adjTime(lmst - sun.topora);
-  const { alt: sunAlt } = altit(sun.topodec, sunHA, site.lat);
+  const { alt: sunAlt, az: sunAz } = altit(sun.topodec, sunHA, site.lat);
 
   const moon   = accumoon(jd, site.lat, lmst, site.elevsea);
   const moonHA = adjTime(lmst - moon.topora);
-  const { alt: moonAlt } = altit(moon.topodec, moonHA, site.lat);
+  const { alt: moonAlt, az: moonAz } = altit(moon.topodec, moonHA, site.lat);
   const moonPhase = moonPhaseText(jd);
   // Illuminated fraction from the sun–moon elongation (skycalc.c ill_frac),
   // not the lunar-age approximation.
@@ -2580,8 +2581,8 @@ function computeCircumstances(state) {
     ra, dec, epoch,
     prec,
     ha, alt, az, secz, pa,
-    sunAlt,
-    moonAlt, moonPhase, moonIllum, moonWaxing, moonDistDeg, moonSky,
+    sunAlt, sunAz,
+    moonAlt, moonAz, moonPhase, moonIllum, moonWaxing, moonDistDeg, moonSky,
     moonRA: moon.topora, moonDec: moon.topodec,   // topocentric, of date
     hc, bjd, dt,
     gal, ecl
@@ -3157,6 +3158,12 @@ function kv(label, value, extraClass) {
   return `<div class="kv-row"><span class="kv-key">${label}</span><span class="kv-val${cls}">${value}</span></div>`;
 }
 
+// 16-point compass name for an azimuth in degrees (N = 0°, E = 90°).
+function compassPoint(az) {
+  const P = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+  return P[Math.round((((az % 360) + 360) % 360) / 22.5) % 16];
+}
+
 function card(title, rows) {
   return `<div class="card"><div class="card-title">${title}</div>${rows}</div>`;
 }
@@ -3195,7 +3202,8 @@ function renderCircumstances() {
   const pointCard = card('Pointing', [
     kv('Hour angle',   fmtHA(c.ha)),
     kv('Altitude',     `<span class="${altColor}">${fmtDeg(c.alt)}</span>`),
-    kv('Azimuth',      fmtDeg(c.az)),
+    kv('Azimuth',      `${fmtDeg(c.az)} (${compassPoint(c.az)})`),
+    kv('Zenith dist. (ZD)', `<span class="${altColor}">${fmtDeg(90 - c.alt)}</span>`),
     kv('Airmass',      `<span class="${altColor}">${c.secz > 0 && c.secz < 100 ? c.secz.toFixed(3) : '—'}</span>`),
     kv('Parang',       fmtDeg(c.pa, 1)),
     kv('Quality',      `<span class="${altColor}">${acls.charAt(0).toUpperCase()+acls.slice(1)}</span>`),
@@ -3208,7 +3216,9 @@ function renderCircumstances() {
     : `<span class="muted" style="color:var(--muted)">${fmtDeg(c.moonAlt)} (down)</span>`;
   const skyCard = card('Sky', [
     kv('Sun altitude', `<span class="${scls}">${fmtDeg(c.sunAlt)} — ${sunLabel(c.sunAlt)}</span>`),
+    kv('Sun azimuth',  `${fmtDeg(c.sunAz)} (${compassPoint(c.sunAz)})`),
     kv('Moon altitude', moonUpStr),
+    kv('Moon azimuth', `${fmtDeg(c.moonAz)} (${compassPoint(c.moonAz)})`),
     kv('Moon RA',      fmtHMS(c.moonRA)),
     kv('Moon Dec',     fmtDMS(c.moonDec)),
     kv('Moon phase',   c.moonPhase),
@@ -3422,7 +3432,7 @@ function renderPlanets() {
       <td>${fmtDMS(r.dec)}</td>
       <td>${fmtHMSplain(r.ha)}</td>
       <td>${below ? '<span style="color:var(--muted)">'+altStr+'</span>' : altStr}</td>
-      <td>${r.az.toFixed(1)}&deg;</td>
+      <td>${r.az.toFixed(1)}&deg; <span class="compass">(${compassPoint(r.az)})</span></td>
       <td><span class="${below?'poor':acls}">${seczStr}</span></td>
     </tr>`;
   });
