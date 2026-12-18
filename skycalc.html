@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SkyCalc HTML v0.10.10 — Astronomical Calculator</title>
+<title>SkyCalc HTML v0.10.11 — Astronomical Calculator</title>
 <style>
 :root {
   --bg:      #0d1117;
@@ -132,6 +132,21 @@ select:focus, input:focus {
 
 #date-input { width: 130px; }
 .day-step { display: inline-flex; align-items: center; gap: 4px; }
+
+/* Date and time controls each sit in one outlined cluster that never wraps
+   internally, so the header reads as two controls and wraps between them. */
+.ctl-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  padding: 3px 6px 3px 3px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.02);
+}
+.ctl-group .ut-label { padding-left: 2px; }
 
 /* Calendar popover from the 📅 button beside NOW. */
 .cal-wrap { position: relative; display: inline-flex; }
@@ -642,7 +657,7 @@ select:focus, input:focus {
 ══════════════════════════════════════════════ -->
 <div id="header">
   <div class="header-row1">
-    <div class="logo">SkyCalc HTML <span style="font-size:0.55em;opacity:0.6;font-weight:400;letter-spacing:0">v0.10.10</span></div>
+    <div class="logo">SkyCalc HTML <span style="font-size:0.55em;opacity:0.6;font-weight:400;letter-spacing:0">v0.10.11</span></div>
 
     <span class="header-label">Site:</span>
     <select id="site-select"></select>
@@ -661,6 +676,8 @@ select:focus, input:focus {
 
   <div class="header-row2">
     <button id="now-btn" class="active">■ NOW</button>
+
+    <span class="ctl-group" role="group" aria-label="Date">
     <span class="cal-wrap">
       <button id="cal-btn" class="icon-btn" title="Pick a date from a calendar" aria-haspopup="dialog" aria-expanded="false">
         <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4">
@@ -675,6 +692,9 @@ select:focus, input:focus {
       <input type="date" id="date-input">
       <button id="day-next" class="icon-btn" title="Next day">&#9654;</button>
     </span>
+    </span>
+
+    <span class="ctl-group" role="group" aria-label="Time">
     <span class="cal-wrap">
       <button id="clock-btn" class="icon-btn" title="Pick a time: tonight's events or an hour" aria-haspopup="dialog" aria-expanded="false">
         <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4">
@@ -699,6 +719,7 @@ select:focus, input:focus {
       <span id="dst-text">DST</span>
     </label>
     <button id="dst-auto" class="icon-btn dst-auto" title="Go back to the site's automatic DST rule" hidden>auto</button>
+    </span>
 
     <span class="local-readout">Local: <span id="local-now">—</span></span>
 

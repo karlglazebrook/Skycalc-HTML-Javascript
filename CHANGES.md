@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.10.11 — 2026-12-18
+
+### Time row
+
+- The date controls (calendar · ◀ date ▶) and time controls (clock · ◀ time ▶
+  · UT · DST) each sit in one outlined cluster that never wraps internally, so
+  the header reads as two controls and wraps cleanly between them on narrow
+  screens.
+
+Display only.
+
+---
+
 ## v0.10.10 — 2026-12-17
 
 ### Time row
