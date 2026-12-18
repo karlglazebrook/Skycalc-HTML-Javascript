@@ -11,7 +11,7 @@ A single-file HTML/JavaScript port of **John Thorstensen's** (Dartmouth College)
 ## Features
 
 - **Circumstances** — Live display of pointing data: RA/Dec (input & precessed), hour angle, altitude, azimuth, airmass, parallactic angle, sun/moon status, barycentric corrections, galactic & ecliptic coordinates
-- **Almanac** — Tonight's sunset, 6°/12°/18° twilight, midnight and night centre on a sky-coloured timeline; moonrise/set, phase with a Moon photo shaded to match; dark hours
+- **Almanac** — Tonight's sunset, 6°/12°/18° twilight, midnight and night centre on a sky-coloured timeline; moonrise/set, phase with a Moon photo shaded to match; dark hours; a live countdown to the next event
 - **Planets** — All 9 planets + Sun + Moon: RA, Dec, HA, altitude, azimuth, airmass
 - **Hourly Airmass** — Hourly table through the observing night
 - **Observability** — Seasonal new/full-moon table over a user-specified date range

@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.10.14 — 2026-12-19
+
+### Almanac
+
+- **Countdown to the next event** beside the night heading, e.g.
+  `1h 28m 56s to Astro 18° twilight morn (04:16:12)`. Covers sunset, the
+  6°/12°/18° twilights, night centre, sunrise, moonrise and moonset; after
+  sunrise it counts to the coming night's sunset. Ticks every second in NOW
+  mode (the whole Almanac also refreshes once a minute, so it rolls over to the
+  new night at noon); otherwise it counts from the chosen date/time.
+
+No change to any computed number.
+
+---
+
 ## v0.10.13 — 2026-12-19
 
 ### Layout

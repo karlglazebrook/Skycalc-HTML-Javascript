@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SkyCalc HTML v0.10.13 — Astronomical Calculator</title>
+<title>SkyCalc HTML v0.10.14 — Astronomical Calculator</title>
 <style>
 :root {
   --bg:      #0d1117;
@@ -375,7 +375,24 @@ select:focus, input:focus {
   font-size: 15px;
   font-weight: 600;
   color: var(--text);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
 }
+/* Countdown to the next Sun/twilight/Moon event, beside the night heading. */
+.next-event {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.next-event b {
+  font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+  font-size: 14px;
+  color: var(--accent);
+}
+.next-event .ev-name { color: var(--text); }
 
 .almanac-grid {
   display: grid;
@@ -669,7 +686,7 @@ select:focus, input:focus {
 ══════════════════════════════════════════════ -->
 <div id="header">
   <div class="header-row1">
-    <div class="logo">SkyCalc HTML <span style="font-size:0.55em;opacity:0.6;font-weight:400;letter-spacing:0">v0.10.13</span></div>
+    <div class="logo">SkyCalc HTML <span style="font-size:0.55em;opacity:0.6;font-weight:400;letter-spacing:0">v0.10.14</span></div>
 
     <span class="header-label">Site:</span>
     <select id="site-select"></select>
@@ -3079,6 +3096,11 @@ function startNowMode() {
     updateTimeInputsFromJD(AppState.jdUT);
     updateHeaderJD();
     if (AppState.activeTab === 'circumstances') renderCircumstances();
+    if (AppState.activeTab === 'almanac') {
+      // Countdown every second; full redraw once a minute so the night
+      // rolls over at noon and passed events stay current.
+      if (new Date().getSeconds() === 0) renderAlmanac(); else updateCountdown();
+    }
   }, 1000);
 }
 
@@ -3328,6 +3350,49 @@ function moonPhaseSVG(illum, waxing, southern, id, size = 140) {
   </svg>`;
 }
 
+// ── Countdown to the next event ───────────────────────────────────
+// Events from tonight's Almanac and the next night's (so after sunrise it
+// counts down to this evening's sunset), measured from the time shown — live
+// in NOW mode, or from whatever date/time has been chosen.
+const COUNTDOWN_EVENTS = [
+  ['sunset', 'Sunset'], ['eveT6', 'Civil 6° twilight eve'],
+  ['eveT12', 'Nautical 12° twilight eve'], ['eveT18', 'Astro 18° twilight eve'],
+  ['nightCenter', 'Night centre'], ['mornT18', 'Astro 18° twilight morn'],
+  ['mornT12', 'Nautical 12° twilight morn'], ['mornT6', 'Civil 6° twilight morn'],
+  ['sunrise', 'Sunrise'], ['moonrise', 'Moonrise'], ['moonset', 'Moonset'],
+];
+function buildEventList() {
+  const list = [];
+  for (const dt of [0, 1]) {                    // this night, then the next
+    const a = computeAlmanac({ ...AppState, jdUT: AppState.jdUT + dt });
+    for (const [key, name] of COUNTDOWN_EVENTS)
+      if (a[key] && a[key].jd) list.push({ name, jd: a[key].jd });
+  }
+  return list.sort((x, y) => x.jd - y.jd);
+}
+function fmtCountdown(days) {
+  const sec = Math.max(0, Math.round(days * 86400));
+  const h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, ss = sec % 60;
+  const p2 = n => String(n).padStart(2, '0');
+  if (h) return `${h}h ${p2(m)}m ${p2(ss)}s`;
+  if (m) return `${m}m ${p2(ss)}s`;
+  return `${ss}s`;
+}
+function updateCountdown() {
+  const el = document.getElementById('next-event');
+  if (!el) return;
+  const now = AppState.jdUT;
+  let next = AppState.almanacEvents && AppState.almanacEvents.find(e => e.jd > now);
+  if (!next) {                                  // list stale or exhausted: rebuild
+    AppState.almanacEvents = buildEventList();
+    next = AppState.almanacEvents.find(e => e.jd > now);
+  }
+  el.innerHTML = next
+    ? `<b>${fmtCountdown(next.jd - now)}</b> to <span class="ev-name">${next.name}</span> `
+      + `(${fmtLocalTimeSec(jdToSecond(next.jd), getDSTInfo(next.jd, AppState.site).zone)})`
+    : '';
+}
+
 // Sky colour at each Sun & twilight row; the gradient runs through these at
 // the rows' measured centres, so its darkest point (jet black) sits exactly on
 // Night centre wherever that row falls.
@@ -3411,9 +3476,11 @@ function renderAlmanac() {
   </div>`;
 
   document.getElementById('almanac-content').innerHTML =
-    `<div class="almanac-night">Night of ${a.nightSpan}</div>`
+    `<div class="almanac-night"><span>Night of ${a.nightSpan}</span><span class="next-event" id="next-event"></span></div>`
     + `<div class="almanac-grid">${sunSection}${moonSection}</div>${darkBox}`;
   setSkyGradient();
+  AppState.almanacEvents = null;   // rebuild the countdown's event list
+  updateCountdown();
 }
 
 // ── Render Planets ─────────────────────────────────────────────────
