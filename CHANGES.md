@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.10.13 — 2026-12-19
+
+### Layout
+
+- **Tab bar on phones:** at widths up to 560 px the six tabs form a 3 × 2 grid,
+  so all are visible (previously "Observability" / "Credits" ran off the right
+  edge). Wider screens keep the single row. The strip can also scroll sideways
+  as a fallback, and switching tabs scrolls the active one into view.
+
+Display only.
+
+---
+
 ## v0.10.12 — 2026-12-19
 
 ### Circumstances

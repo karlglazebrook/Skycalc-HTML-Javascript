@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SkyCalc HTML v0.10.12 — Astronomical Calculator</title>
+<title>SkyCalc HTML v0.10.13 — Astronomical Calculator</title>
 <style>
 :root {
   --bg:      #0d1117;
@@ -238,6 +238,17 @@ select:focus, input:focus {
   border-bottom: 1px solid var(--border);
   padding: 0 16px;
   gap: 2px;
+  overflow-x: auto;              /* scroll sideways rather than spill off-screen */
+  scrollbar-width: none;
+}
+#tabs::-webkit-scrollbar { display: none; }
+
+/* Narrow screens: the six tabs no longer fit on one line, so lay them out
+   as a 3 × 2 grid — all visible, nothing hidden off the edge. (The strip's
+   sideways scroll above stays as a fallback for anything in between.) */
+@media (max-width: 560px) {
+  #tabs { display: grid; grid-template-columns: repeat(3, 1fr); padding: 0 6px; gap: 0; }
+  .tab-btn { padding: 9px 4px; font-size: 12.5px; text-align: center; }
 }
 
 .tab-btn {
@@ -658,7 +669,7 @@ select:focus, input:focus {
 ══════════════════════════════════════════════ -->
 <div id="header">
   <div class="header-row1">
-    <div class="logo">SkyCalc HTML <span style="font-size:0.55em;opacity:0.6;font-weight:400;letter-spacing:0">v0.10.12</span></div>
+    <div class="logo">SkyCalc HTML <span style="font-size:0.55em;opacity:0.6;font-weight:400;letter-spacing:0">v0.10.13</span></div>
 
     <span class="header-label">Site:</span>
     <select id="site-select"></select>
@@ -3135,6 +3146,7 @@ function switchTab(tabName) {
   AppState.activeTab = tabName;
   document.querySelectorAll('.tab-btn').forEach(b => {
     b.classList.toggle('active', b.dataset.tab === tabName);
+    if (b.dataset.tab === tabName) b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   });
   document.querySelectorAll('.tab-pane').forEach(p => {
     p.classList.toggle('active', p.id === 'pane-' + tabName);
